@@ -1,0 +1,30 @@
+{
+  "name": "sistem-pakar-tinea-desktop-fixed",
+  "version": "1.0.0",
+  "description": "Aplikasi sistem pakar diagnosis awal infeksi jamur kulit tinea.",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win"
+  },
+  "dependencies": {
+    "electron": "^31.7.7"
+  },
+  "devDependencies": {
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.sistempakar.tinea",
+    "productName": "Sistem Pakar Tinea",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis"
+    }
+  }
+}

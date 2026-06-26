@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistem Pakar Diagnosis Awal Tinea</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Sistem Pakar Diagnosis Awal Infeksi Jamur Kulit (Tinea)</h1>
+    <p>Metode Forward Chaining dan Certainty Factor sederhana.</p>
+  </header>
+
+  <div class="layout">
+    <nav>
+      <button class="active" onclick="showPage('dashboard', this)">Dashboard</button>
+      <button onclick="showPage('diagnosa', this)">Diagnosa</button>
+      <button onclick="showPage('gejala', this)">Gejala</button>
+      <button onclick="showPage('relasi', this)">Relasi</button>
+      <button onclick="showPage('konsultasi', this)">Konsultasi</button>
+      <button onclick="showPage('hasil', this)">Hasil Analisa</button>
+      <button onclick="showPage('backup', this)">Backup Data</button>
+    </nav>
+
+    <main>
+      <section id="dashboard" class="active">
+        <h2>Dashboard</h2>
+        <div class="warning">
+          <b>Catatan medis:</b> aplikasi ini hanya untuk skrining/edukasi. Diagnosis tinea sebaiknya dikonfirmasi tenaga kesehatan, terutama bila ruam luas, bernanah, mengenai wajah/kepala/kuku, terjadi pada anak, hamil, diabetes, daya tahan tubuh lemah, atau tidak membaik.
+        </div>
+        <div class="cards">
+          <div class="card"><b id="countDiagnosa">0</b><span>Diagnosa</span></div>
+          <div class="card"><b id="countGejala">0</b><span>Gejala</span></div>
+          <div class="card"><b id="countRelasi">0</b><span>Relasi</span></div>
+        </div>
+        <div class="panel">
+          <p><b>Cara pakai:</b> buka menu Konsultasi, jawab gejala dengan Ya/Tidak, lalu lihat hasil analisa. Data diagnosa, gejala, dan relasi bisa ditambah manual.</p>
+          <p class="muted">Data tersimpan otomatis di browser komputer ini. Gunakan menu Backup Data untuk menyimpan cadangan JSON.</p>
+        </div>
+      </section>
+
+      <section id="diagnosa">
+        <h2>Data Diagnosa</h2>
+        <div class="panel">
+          <form class="form" onsubmit="saveDiagnosa(event)">
+            <input id="dKode" placeholder="Kode: P001" required>
+            <input id="dNama" placeholder="Nama diagnosa" required>
+            <textarea id="dSolusi" placeholder="Saran penanganan / edukasi" required></textarea>
+            <button class="primary">Simpan Diagnosa</button>
+            <button class="secondary" type="button" onclick="clearDiagnosaForm()">Kosongkan</button>
+          </form>
+        </div>
+        <table>
+          <thead><tr><th>Kode</th><th>Diagnosa</th><th>Saran</th><th>Aksi</th></tr></thead>
+          <tbody id="diagnosaRows"></tbody>
+        </table>
+      </section>
+
+      <section id="gejala">
+        <h2>Data Gejala</h2>
+        <div class="panel">
+          <form class="form" onsubmit="saveGejala(event)">
+            <input id="gKode" placeholder="Kode: G001" required>
+            <input id="gNama" placeholder="Nama gejala" required>
+            <textarea id="gKet" placeholder="Keterangan gejala"></textarea>
+            <button class="primary">Simpan Gejala</button>
+            <button class="secondary" type="button" onclick="clearGejalaForm()">Kosongkan</button>
+          </form>
+        </div>
+        <table>
+          <thead><tr><th>Kode</th><th>Gejala</th><th>Keterangan</th><th>Aksi</th></tr></thead>
+          <tbody id="gejalaRows"></tbody>
+        </table>
+      </section>
+
+      <section id="relasi">
+        <h2>Data Relasi</h2>
+        <div class="panel">
+          <form class="form" onsubmit="saveRelasi(event)">
+            <select id="rDiagnosa" required></select>
+            <select id="rGejala" required></select>
+            <input id="rCf" type="number" min="0" max="1" step="0.1" placeholder="Nilai CF 0 - 1" required>
+            <button class="primary">Simpan Relasi</button>
+            <span class="muted">CF: 0.9 kuat, 0.6 sedang, 0.4 lemah.</span>
+          </form>
+        </div>
+        <table>
+          <thead><tr><th>No</th><th>Diagnosa</th><th>Gejala</th><th>CF</th><th>Aksi</th></tr></thead>
+          <tbody id="relasiRows"></tbody>
+        </table>
+      </section>
+
+      <section id="konsultasi">
+        <h2>Konsultasi</h2>
+        <div class="question">
+          <p id="qCode" class="muted"></p>
+          <h3 id="qText">Memuat pertanyaan...</h3>
+          <button class="primary" onclick="answer(true)">Ya</button>
+          <button class="secondary" onclick="answer(false)">Tidak</button>
+          <button class="primary" onclick="finishConsult()">Lihat Hasil</button>
+          <button class="danger" onclick="resetConsult()">Mulai Ulang</button>
+        </div>
+        <table>
+          <thead><tr><th>No</th><th>Gejala</th><th>Jawaban</th></tr></thead>
+          <tbody id="answerRows"></tbody>
+        </table>
+      </section>
+
+      <section id="hasil">
+        <h2>Hasil Analisa</h2>
+        <div id="resultBox" class="result">Belum ada hasil. Silakan lakukan konsultasi.</div>
+        <h3>Riwayat Hasil</h3>
+        <table>
+          <thead><tr><th>No</th><th>Waktu</th><th>Diagnosa Utama</th><th>Persentase</th><th>Aksi</th></tr></thead>
+          <tbody id="historyRows"></tbody>
+        </table>
+      </section>
+
+      <section id="backup">
+        <h2>Backup Data</h2>
+        <div class="panel">
+          <p>Gunakan fitur ini agar data bisa dipindahkan ke laptop/browser lain.</p>
+          <button class="primary" onclick="exportData()">Download Backup JSON</button>
+          <button class="danger" onclick="resetAllData()">Reset Semua Data</button>
+          <br><br>
+          <label><b>Import data JSON</b></label>
+          <input type="file" accept=".json" onchange="importData(event)">
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
